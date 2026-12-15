@@ -51,8 +51,14 @@ Run `pnpm db:indexes` before rolling out invitations. This creates a partial uni
 index for linked Supabase IDs before dropping the original full unique index.
 Existing Supabase invitations still use the original confirmation and password pages.
 
-Configure server-only variables `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`
-and `APP_URL` (the public HTTPS app origin, defaulting to http://localhost:3000 in
+Before deploying, run `pnpm seed:settings` for each target database with
+`MONGODB_URI`, `MAIL_FROM_NAME` and `MAIL_FROM_EMAIL` configured. The script creates
+the unique index on `settings.name` and inserts only missing sender settings.
+It validates both values before writing. After verifying the migration, remove
+the two sender variables from that environment. Invitations read both settings
+from MongoDB on each send. Missing or invalid settings prevent delivery.
+
+Keep the server-only variables `BREVO_API_KEY` and `APP_URL` (the public HTTPS app origin, defaulting to http://localhost:3000 in
 development). Verify the sender in Brevo and disable click tracking for invitation
 links. Keep these values out of version control.
 

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:indexes": "tsx --env-file=.env scripts/ensure-indexes.ts",
     "db:migrate-payments": "tsx --env-file=.env scripts/migrate-payment-units.ts",
+    "seed:settings": "tsx --env-file-if-exists=.env scripts/seed-settings.ts",
     "seed:units": "tsx --env-file=.env scripts/seed-units.ts"
   },
   "dependencies": {

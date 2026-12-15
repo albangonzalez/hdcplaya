@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto"
 import type { User as AuthUser } from "@supabase/supabase-js"
+import { getSettings } from "@/lib/data/settings"
 import { usersCollection, type User } from "@/models/user"
 
 export const invitationCookie = "hdc-invitation"
@@ -32,11 +33,13 @@ export async function acceptInvitation(token: string, identity: AuthUser) {
 
 export async function sendInvitation(user: User) {
   const apiKey = process.env.BREVO_API_KEY
-  const email = process.env.MAIL_FROM_EMAIL
-  const name = process.env.MAIL_FROM_NAME
+  const { MAIL_FROM_EMAIL: email, MAIL_FROM_NAME: name } = await getSettings([
+    "MAIL_FROM_EMAIL",
+    "MAIL_FROM_NAME",
+  ])
   const origin = process.env.APP_URL ??
     (process.env.NODE_ENV === "development" ? "http://localhost:3000" : undefined)
-  if (!apiKey || !email || !name || !origin) throw new Error("Missing invitation configuration")
+  if (!apiKey || !origin) throw new Error("Missing invitation configuration")
   const url = new URL("/auth/invite/start", origin)
   if (process.env.NODE_ENV === "production" && url.protocol !== "https:") {
     throw new Error("APP_URL must use HTTPS")

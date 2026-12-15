@@ -5,6 +5,7 @@ import { chargesCollection } from "./charge"
 import { feeSettingsCollection } from "./fee-setting"
 import { filesCollection } from "./file"
 import { paymentsCollection } from "./payment"
+import { ensureSettingsIndex } from "./setting"
 import { transactionsCollection } from "./transaction"
 import { unitsCollection } from "./unit"
 import { usersCollection } from "./user"
@@ -22,6 +23,7 @@ export async function ensureIndexes() {
     await users.dropIndex("supabaseUserId_1")
   }
   await Promise.all([
+    ensureSettingsIndex(),
     usersCollection().createIndex({ email: 1 }, { unique: true }),
 
     unitsCollection().createIndex({ identifier: 1 }, { unique: true }),
