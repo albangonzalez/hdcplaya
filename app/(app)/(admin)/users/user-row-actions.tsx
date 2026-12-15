@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { UserRow } from "@/lib/data/users"
-import { setUserActive } from "./actions"
+import { resendInvitation, setUserActive } from "./actions"
 import { UserFormDialog } from "./user-form-dialog"
 
 export function UserRowActions({ user }: { user: UserRow }) {
@@ -58,6 +58,15 @@ export function UserRowActions({ user }: { user: UserRow }) {
           <DropdownMenuItem onClick={() => setEditOpen(true)}>
             {t("actions.edit")}
           </DropdownMenuItem>
+          {user.canResend && (
+            <DropdownMenuItem disabled={isPending} onClick={() => startTransition(async () => {
+              const result = await resendInvitation(user.id)
+              if (result.ok) toast.success(t("resent"))
+              else toast.error(t(`form.errors.${result.error}`))
+            })}>
+              {t("resend")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant={deactivated ? "default" : "destructive"}

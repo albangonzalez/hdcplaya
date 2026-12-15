@@ -11,8 +11,17 @@ import { usersCollection } from "./user"
 
 // Creates the indexes the model relies on. Safe to run repeatedly.
 export async function ensureIndexes() {
+  const users = usersCollection()
+  await users.createIndex({ supabaseUserId: 1 }, {
+    name: "unique_linked_user",
+    unique: true,
+    partialFilterExpression: { supabaseUserId: { $type: "string" } },
+  })
+  // Keep uniqueness enforced throughout the migration.
+  if (await users.indexExists("supabaseUserId_1")) {
+    await users.dropIndex("supabaseUserId_1")
+  }
   await Promise.all([
-    usersCollection().createIndex({ supabaseUserId: 1 }, { unique: true }),
     usersCollection().createIndex({ email: 1 }, { unique: true }),
 
     unitsCollection().createIndex({ identifier: 1 }, { unique: true }),

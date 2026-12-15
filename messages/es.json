@@ -29,6 +29,13 @@
     "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
     "failed": "No se pudo enviar el enlace. Inténtalo de nuevo."
   },
+  "Invitation": {
+    "existing": "Ya tengo una contraseña",
+    "join": "Usa {email} con Google, Facebook o una contraseña.",
+    "invalid": "Esta invitación no es válida o ha vencido. Solicita una nueva al administrador.",
+    "confirm": "Revisa tu correo y abre el enlace de confirmación en este navegador.",
+    "wrong": "Usa una cuenta verificada con el correo de la invitación."
+  },
   "SetPassword": {
     "title": "Establece tu contraseña",
     "description": "Elige la contraseña con la que iniciarás sesión.",
@@ -69,6 +76,8 @@
     "logOutFailed": "No se pudo cerrar sesión. Inténtalo de nuevo."
   },
   "Users": {
+    "resend": "Reenviar invitación",
+    "resent": "Invitación enviada.",
     "add": "Agregar usuario",
     "columns": {
       "name": "Nombre",
@@ -114,7 +123,7 @@
       "errors": {
         "invalid": "Revisa los datos del formulario.",
         "emailTaken": "Ya existe un usuario con ese correo electrónico.",
-        "inviteFailed": "No se pudo enviar la invitación. Inténtalo de nuevo.",
+        "inviteFailed": "Usuario guardado. Falló el envío. Reenvía la invitación desde el menú del usuario.",
         "saveFailed": "No se pudo guardar el usuario. Inténtalo de nuevo.",
         "notFound": "El usuario ya no existe.",
         "self": "No puedes quitarte el acceso ni el rol de administrador a ti mismo."

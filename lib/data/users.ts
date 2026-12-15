@@ -13,6 +13,7 @@ export type UserRow = {
   role: User["role"]
   isCommittee: boolean
   language: User["language"]
+  canResend: boolean
   status: User["status"]
 }
 
@@ -59,5 +60,6 @@ export async function getUsers(): Promise<UserRow[]> {
     isCommittee: user.isCommittee,
     language: user.language,
     status: user.status,
+    canResend: user.status === "invited" && !user.supabaseUserId,
   }))
 }

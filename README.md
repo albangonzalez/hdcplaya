@@ -44,3 +44,26 @@ The Google button on `/login` uses the existing public Supabase URL and publisha
 3. In Supabase URL Configuration, add `http://localhost:3000/auth/callback` and the corresponding production URL to Redirect URLs. Preserve the existing Site URL used for password recovery.
 
 Test in a private window with an active member's Google account. After consent, the app exchanges the code at `/auth/callback` and redirects to `/`. Access still requires a matching MongoDB profile by Supabase user ID. Canceling consent should return to login with an error.
+
+## Member invitations
+
+Run `pnpm db:indexes` before rolling out invitations. This creates a partial unique
+index for linked Supabase IDs before dropping the original full unique index.
+Existing Supabase invitations still use the original confirmation and password pages.
+
+Configure server-only variables `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`
+and `APP_URL` (the public HTTPS app origin, defaulting to http://localhost:3000 in
+development). Verify the sender in Brevo and disable click tracking for invitation
+links. Keep these values out of version control.
+
+Enable email signup with confirmation, Google and Facebook in Supabase. Allow
+`/auth/invite/finish` on each app origin in Supabase Redirect URLs, in addition to
+`/auth/callback` for ordinary sign-in. Keep the password recovery Site URL unchanged.
+Brevo delivers invitations. Supabase delivers password signup confirmations and
+recovery emails. Open confirmation links in the browser that began signup.
+
+New profiles remain invited until the verified email matches. A new invitation
+invalidates the previous link and expires after seven days. Use Resend invitation
+in the Users menu after expiry, failed delivery or restoring an unlinked profile.
+Test with a designated mailbox before rollout. Confirm that the wrong account
+cannot activate, the matching account can enter, and the link cannot be reused.

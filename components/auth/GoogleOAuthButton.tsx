@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
-export function GoogleOAuthButton() {
+export function GoogleOAuthButton({ invite = false }: { invite?: boolean }) {
   const t = useTranslations("Login");
   const [pending, setPending] = useState(false);
 
@@ -30,7 +30,7 @@ export function GoogleOAuthButton() {
 
       const { error } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: `${window.location.origin}${invite ? "/auth/invite/finish" : "/auth/callback"}` },
       });
       if (error) throw error;
     } catch {

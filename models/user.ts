@@ -10,8 +10,11 @@ export const languageSchema = z.enum(["es", "en"])
 export const userSchema = z
   .object({
     _id: objectIdSchema,
-    // Set when the invitation is sent; a Supabase user without a document has no access.
-    supabaseUserId: z.uuid(),
+    supabaseUserId: z.uuid().nullable(),
+    invitedAt: z.date().optional(),
+    activatedAt: z.date().optional(),
+    invitationHash: z.string().optional(),
+    invitationExpiresAt: z.date().optional(),
     email: z.email().toLowerCase(),
     firstName: nameSchema,
     firstLastName: nameSchema,
@@ -24,6 +27,10 @@ export const userSchema = z
     status: userStatusSchema,
     createdAt: z.date(),
     updatedAt: z.date(),
+  })
+  .refine((user) => user.status !== "active" || user.supabaseUserId !== null, {
+    path: ["supabaseUserId"],
+    error: "Active accounts require a linked identity",
   })
   .refine((user) => !user.isCommittee || user.role === "owner", {
     path: ["isCommittee"],

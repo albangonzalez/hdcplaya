@@ -14,7 +14,7 @@ export function getRole(user: User): MenuRole {
 export async function requireUser(): Promise<User> {
   const currentUser = await getCurrentUser()
   const profile = currentUser?.profile
-  if (!profile || profile.status === "deactivated") {
+  if (!profile || profile.status !== "active") {
     throw new Error("Not allowed")
   }
   return profile

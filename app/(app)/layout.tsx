@@ -29,7 +29,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
 
   // Signed in with Supabase but never invited, or deactivated since.
   const profile = currentUser.profile
-  if (!profile || profile.status === "deactivated") {
+  if (!profile || profile.status !== "active") {
     redirect("/auth/no-access")
   }
 

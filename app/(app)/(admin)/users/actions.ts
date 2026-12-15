@@ -3,11 +3,13 @@
 import { refresh } from "next/cache"
 import { ObjectId } from "mongodb"
 
+import { sendInvitation } from "@/lib/invitations"
 import { recordAudit } from "@/lib/audit"
 import { requireAdmin } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { objectIdStringSchema } from "@/models/shared"
 import {
+  type User,
   userInputSchema,
   userSchema,
   userUpdateSchema,
@@ -18,8 +20,6 @@ export type CreateUserResult =
   | { ok: true }
   | { ok: false; error: "invalid" | "emailTaken" | "inviteFailed" | "saveFailed" }
 
-// Invites the person through Supabase, then stores the user document with the
-// id Supabase gave them.
 export async function createUser(input: unknown): Promise<CreateUserResult> {
   const admin = await requireAdmin()
 
@@ -33,30 +33,16 @@ export async function createUser(input: unknown): Promise<CreateUserResult> {
     return { ok: false, error: "emailTaken" }
   }
 
-  // The e-mailed link goes to the Site URL set in Supabase (/auth/confirm).
-  const supabase = createAdminClient()
-  const { data, error } = await supabase.auth.admin.inviteUserByEmail(
-    parsed.data.email
-  )
-
-  if (error || !data.user) {
-    if (error?.code === "email_exists") {
-      return { ok: false, error: "emailTaken" }
-    }
-    console.error("Supabase invitation failed", error)
-    return { ok: false, error: "inviteFailed" }
-  }
-
+  const now = new Date()
+  const user = userSchema.parse({
+    ...parsed.data,
+    _id: new ObjectId(),
+    supabaseUserId: null,
+    status: "invited",
+    createdAt: now,
+    updatedAt: now,
+  })
   try {
-    const now = new Date()
-    const user = userSchema.parse({
-      ...parsed.data,
-      _id: new ObjectId(),
-      supabaseUserId: data.user.id,
-      status: "invited",
-      createdAt: now,
-      updatedAt: now,
-    })
     await users.insertOne(user)
     await recordAudit({
       actorId: admin._id,
@@ -66,14 +52,32 @@ export async function createUser(input: unknown): Promise<CreateUserResult> {
       after: user,
     })
   } catch (insertError) {
-    // Without a document the invited account would have no profile: undo it.
     console.error("Saving the invited user failed", insertError)
-    await supabase.auth.admin.deleteUser(data.user.id)
     return { ok: false, error: "saveFailed" }
   }
 
   refresh()
-  return { ok: true }
+  return deliverInvitation(user)
+}
+
+async function deliverInvitation(user: User): Promise<CreateUserResult> {
+  try {
+    await sendInvitation(user)
+    return { ok: true }
+  } catch (error) {
+    console.error("Invitation delivery failed", error)
+    return { ok: false, error: "inviteFailed" }
+  }
+}
+
+export async function resendInvitation(id: string): Promise<CreateUserResult> {
+  await requireAdmin()
+  if (!objectIdStringSchema.safeParse(id).success) return { ok: false, error: "invalid" }
+  const user = await usersCollection().findOne({
+    _id: new ObjectId(id), status: "invited", supabaseUserId: null,
+  })
+  if (!user) return { ok: false, error: "invalid" }
+  return deliverInvitation(user)
 }
 
 export type UpdateUserResult =
@@ -105,11 +109,8 @@ export async function updateUser(
   }
 
   try {
-    const { _id, ...fields } = userSchema.parse({
-      ...user,
-      ...parsed.data,
-      updatedAt: new Date(),
-    })
+    const _id = user._id
+    const fields = { ...parsed.data, updatedAt: new Date() }
     await users.updateOne({ _id }, { $set: fields })
     await recordAudit({
       actorId: admin._id,
@@ -117,7 +118,7 @@ export async function updateUser(
       collection: "users",
       documentId: _id,
       before: user,
-      after: { _id, ...fields },
+      after: { ...user, ...fields },
     })
   } catch (saveError) {
     console.error("Saving the user failed", saveError)
@@ -151,20 +152,27 @@ export async function setUserActive(
   }
 
   try {
-    const { _id, ...fields } = userSchema.parse({
-      ...user,
-      status: active ? "active" : "deactivated",
-      updatedAt: new Date(),
-    })
-    await users.updateOne({ _id }, { $set: fields })
+    const _id = user._id
+    const status: User["status"] = active ? (user.supabaseUserId ? "active" : "invited") : "deactivated"
+    const fields = { status, updatedAt: new Date() } as const
+    const result = await users.updateOne(
+      { _id, status: user.status, supabaseUserId: user.supabaseUserId },
+      { $set: fields, $unset: { invitationHash: "", invitationExpiresAt: "" } }
+    )
+    if (!result.matchedCount) return { ok: false, error: "saveFailed" }
     await recordAudit({
       actorId: admin._id,
       action: "update",
       collection: "users",
       documentId: _id,
       before: user,
-      after: { _id, ...fields },
+      after: { ...user, ...fields },
     })
+
+    if (!user.supabaseUserId) {
+      refresh()
+      return { ok: true }
+    }
 
     // Also closed at Supabase, so no session can be opened or refreshed. The
     // app checks the status itself, so a failure here does not undo it.
