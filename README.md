@@ -34,3 +34,13 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Google sign-in
+
+The Google button on `/login` uses the existing public Supabase URL and publishable key. Follow the [Supabase Google setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) for each environment.
+
+1. In Google Cloud, create a Web application OAuth client. Add the app origins (including `http://localhost:3000` for development). Use the callback URL shown by Supabase, typically `https://<project-ref>.supabase.co/auth/v1/callback`, as the authorized redirect URI.
+2. In Supabase Authentication, open the Google provider, enter the client ID and secret, enable Google and save. Keep the secret in Supabase.
+3. In Supabase URL Configuration, add `http://localhost:3000/auth/callback` and the corresponding production URL to Redirect URLs. Preserve the existing Site URL used for password recovery.
+
+Test in a private window with an active member's Google account. After consent, the app exchanges the code at `/auth/callback` and redirects to `/`. Access still requires a matching MongoDB profile by Supabase user ID. Canceling consent should return to login with an error.

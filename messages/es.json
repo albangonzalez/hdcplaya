@@ -1,5 +1,6 @@
 {
   "Login": {
+    "googleUnavailable": "El inicio de sesión con Google no está disponible. Intenta con tu correo y contraseña.",
     "continueWithGoogle": "Continuar con Google",
     "continueWithFacebook": "Continuar con Facebook",
     "or": "o",
