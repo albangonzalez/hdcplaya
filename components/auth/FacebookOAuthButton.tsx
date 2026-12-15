@@ -1,32 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
+import { OAuthButton } from "./OAuthButton";
 
 export function FacebookOAuthButton({ invite = false }: { invite?: boolean }) {
-  const t = useTranslations("Login");
-  const handleClick = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: "facebook",
-      options: {
-        redirectTo: `${window.location.origin}${invite ? "/auth/invite/finish" : "/auth/callback"}`,
-      },
-    });
-  };
-
   return (
-    <Button
-      type="button"
-      variant="outline"
-      className="w-full"
-      onClick={handleClick}
-    >
+    <OAuthButton provider="facebook" invite={invite}>
       <FacebookIcon />
-      {t("continueWithFacebook")}
-    </Button>
+    </OAuthButton>
   );
 }
 

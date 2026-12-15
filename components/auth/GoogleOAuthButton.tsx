@@ -1,56 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { toast } from "sonner";
-import { useTranslations } from "next-intl";
-
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
+import { OAuthButton } from "./OAuthButton";
 
 export function GoogleOAuthButton({ invite = false }: { invite?: boolean }) {
-  const t = useTranslations("Login");
-  const [pending, setPending] = useState(false);
-
-  const handleClick = async () => {
-    setPending(true);
-    try {
-      // A disabled provider otherwise redirects the browser to a JSON error.
-      const settings = await fetch(
-        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`,
-        {
-          headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
-          signal: AbortSignal.timeout(5000),
-        }
-      );
-      if (!settings.ok || !(await settings.json()).external?.google) {
-        toast.error(t("googleUnavailable"));
-        setPending(false);
-        return;
-      }
-
-      const { error } = await createClient().auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}${invite ? "/auth/invite/finish" : "/auth/callback"}` },
-      });
-      if (error) throw error;
-    } catch {
-      toast.error(t("signInFailed"));
-      setPending(false);
-    }
-  };
-
   return (
-    <Button
-      type="button"
-      variant="outline"
-      className="w-full"
-      disabled={pending}
-      aria-busy={pending}
-      onClick={handleClick}
-    >
+    <OAuthButton provider="google" invite={invite}>
       <GoogleIcon />
-      {t("continueWithGoogle")}
-    </Button>
+    </OAuthButton>
   );
 }
 

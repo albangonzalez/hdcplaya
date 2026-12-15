@@ -1,6 +1,7 @@
 {
   "Login": {
     "googleUnavailable": "Google sign-in is unavailable. Try signing in with your email and password.",
+    "facebookUnavailable": "Facebook sign-in is unavailable. Try signing in with your email and password.",
     "continueWithGoogle": "Continue with Google",
     "continueWithFacebook": "Continue with Facebook",
     "or": "or",
